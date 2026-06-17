@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nuxt Lighthouse Optimizer"
+  short_description: "Optimize Nuxt 3 Lighthouse metrics."
+  default_prompt: "Use $nuxt-lighthouse-optimizer to audit a Nuxt 3 route, identify Lighthouse bottlenecks, and propose minimal validated fixes."

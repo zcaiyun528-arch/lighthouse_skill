@@ -16,6 +16,7 @@ Use this skill to run local PageSpeed-style optimization around Lighthouse CLI, 
 - Use Lighthouse CLI for one-off checks, single-page deep dives, HTML reports, or extra evidence after an LHCI failure.
 - Prefer production-equivalent builds: build plus preview/static serve, not the dev server, unless the user explicitly wants exploratory feedback.
 - Keep audit conditions stable across runs: same URLs, form factor, throttling, run count, build mode, and browser/channel when practical.
+- When the user does not specify a device scope, use PageSpeed Target Mode: run both mobile and desktop. If the user explicitly writes `desktop-only`, run only desktop. If the user explicitly writes `quick` or `快速诊断`, run only the requested device scope and label the result `exploratory`.
 - Never relax thresholds merely to pass. Treat assertion failures as evidence to investigate.
 - Do not claim before/after improvement unless compared reports use the same target set, route, form factor, throttling profile, and build mode.
 - When the user names page files such as `audio-downloader.vue` or `youtube-to-mp3-converter.vue`, start from those source files and their component trees before proposing or editing optimizations.
@@ -56,6 +57,7 @@ Use this state machine when the user asks to optimize one or more pages, source 
 1. Input:
    - Collect the N target pages from user-provided source files, route names, or URLs.
    - Treat this N-page set as the full scope for the pass.
+   - Determine device scope: default to mobile plus desktop; honor explicit `desktop-only`; for `quick` or `快速诊断`, use the requested scope and mark the run `exploratory`.
    - Record each item as source file, inferred/confirmed URL, and status.
 
 2. Initialization:
@@ -67,7 +69,7 @@ Use this state machine when the user asks to optimize one or more pages, source 
    - Clean stale temporary build output according to the Artifact Boundary Principle.
    - Build once for the full target set according to the Explicit Command Principle.
    - Serve that build output once.
-   - Run Lighthouse/LHCI for every target URL according to the Complete Target-Set Retest Principle.
+   - Run Lighthouse/LHCI for every target URL and every selected device scope according to the Complete Target-Set Retest Principle.
    - Save baseline JSON/HTML for every target URL.
    - Analyze all target reports before editing.
 
@@ -82,7 +84,7 @@ Use this state machine when the user asks to optimize one or more pages, source 
 5. Rounds 1..N:
    - After any code or asset modification, clean prior temporary build output according to the Artifact Boundary Principle and rebuild once according to the Explicit Command Principle.
    - Serve the new build output.
-   - Re-run Lighthouse/LHCI for every target URL according to the Complete Target-Set Retest Principle.
+   - Re-run Lighthouse/LHCI for every target URL and every selected device scope according to the Complete Target-Set Retest Principle.
    - Keep each round's Lighthouse JSON/HTML while the loop is active.
    - Compare against the previous round and baseline.
    - Continue only on actionable, evidence-backed, low-risk, target-scope issues.
